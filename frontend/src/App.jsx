@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getHealth } from "./api";
 import UploadForm from "./components/UploadForm";
 import RunProgress from "./components/RunProgress";
+import ReportView from "./components/ReportView";
 import "./App.css";
 
 // A small reusable component. It receives data through "props".
@@ -77,13 +78,9 @@ function App() {
       {/* Shown only after the run has ended (completed or failed) */}
       {finishedRun && (
         <section className="card">
-          <h2>3. Result</h2>
+          <h2>3. Report</h2>
           {finishedRun.status === "completed" ? (
-            <p>
-              Best model: <strong>{finishedRun.result.best_model}</strong> (
-              {finishedRun.result.task_type}).{" "}
-              <span className="muted">The full report is coming in Step 14.</span>
-            </p>
+            <ReportView run={finishedRun} />
           ) : (
             <p className="muted">No report: the run failed. Check the error above.</p>
           )}

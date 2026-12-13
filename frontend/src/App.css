@@ -169,3 +169,58 @@ th {
   overflow-y: auto;
   white-space: pre-wrap;
 }
+
+/* ---------- Step 14: report ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* responsive cards */
+  gap: 12px;
+}
+
+.stat {
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fafbfc;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.stat-note {
+  font-size: 0.75rem;
+  color: #2f5bea;
+}
+
+.report-actions {
+  margin: 16px 0;
+}
+
+.report {
+  border-top: 1px solid #e3e3e3;
+  padding-top: 8px;
+  margin-bottom: 20px;
+}
+
+.report h1 { font-size: 1.5rem; }
+.report h2 { font-size: 1.15rem; margin-top: 24px; }
+.report h3 { font-size: 1rem; }
+
+.report table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  white-space: normal;
+}
+
+.report code {
+  background: #f1f3f6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}

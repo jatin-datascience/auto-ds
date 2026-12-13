@@ -2,24 +2,15 @@
 // and shows each agent's status plus the live log.
 import { useEffect, useRef, useState } from "react";
 import { getRun } from "../api";
-
-// The 7 agents in pipeline order. "name" must match the node names in build.py.
-const AGENTS = [
-  { name: "planner", label: "Planner", job: "Understands the task" },
-  { name: "cleaner", label: "Cleaner", job: "Fixes missing values, drops junk columns" },
-  { name: "eda", label: "EDA", job: "Finds patterns in the data" },
-  { name: "feature_engineer", label: "Feature Engineer", job: "Encodes, scales, splits" },
-  { name: "modeler", label: "Modeler", job: "Trains and compares models" },
-  { name: "critic", label: "Critic", job: "Accepts the result or asks for a retry" },
-  { name: "reporter", label: "Report Writer", job: "Writes the final report" },
-];
+import { ML_AGENTS } from "../agents";
 
 const POLL_MS = 1500; // how often we ask the backend
 
 // Props:
 //   runId      — which run to watch
 //   onFinished — called once with the final run data (completed or failed)
-export default function RunProgress({ runId, onFinished }) {
+//   agents     — which agent list to show (default: the ML pipeline)
+export default function RunProgress({ runId, onFinished, agents = ML_AGENTS }) {
   const [run, setRun] = useState(null);   // latest answer from GET /runs/{id}
   const [error, setError] = useState(""); // network problem / unknown run
   const logRef = useRef(null);            // a handle to the log <div> (not state!)
@@ -87,7 +78,7 @@ export default function RunProgress({ runId, onFinished }) {
       {error && <p className="error">{error}</p>}
 
       <ol className="agents">
-        {AGENTS.map((agent) => {
+        {agents.map((agent) => {
           const state = agentState(agent.name, run);
           // The Critic can send the run back to the Modeler: count the visits
           const times = run.completed_agents.filter((a) => a === agent.name).length;
@@ -96,6 +87,7 @@ export default function RunProgress({ runId, onFinished }) {
               <span className="icon">{ICONS[state]}</span>
               <span className="agent-name">{agent.label}</span>
               {times > 1 && <span className="retry">ran {times}×</span>}
+              {state === "skipped" && <span className="skipped-tag">skipped</span>}
               <span className="muted agent-job">{agent.job}</span>
             </li>
           );
@@ -115,7 +107,7 @@ export default function RunProgress({ runId, onFinished }) {
   );
 }
 
-const ICONS = { done: "✅", running: "⏳", waiting: "○", failed: "❌" };
+const ICONS = { done: "✅", running: "⏳", waiting: "○", failed: "❌", skipped: "⏭" };
 
 // Work out one agent's status from the run data
 function agentState(name, run) {
@@ -123,5 +115,7 @@ function agentState(name, run) {
     return run.status === "failed" ? "failed" : "running"; // checked first: a retry
   }                                                         // re-runs a "done" agent
   if (run.completed_agents.includes(name)) return "done";
+  // run finished but this agent never ran: its branch was not needed (e.g. no Gemini call)
+  if (run.status === "completed") return "skipped";
   return "waiting";
 }

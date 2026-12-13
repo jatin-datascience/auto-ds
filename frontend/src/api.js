@@ -14,7 +14,9 @@ async function handleResponse(response) {
     // detail is a string for our HTTPException(400/404), a list for 422 errors.
     const detail =
       typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
-    throw new Error(detail || `Backend answered ${response.status}`);
+    const error = new Error(detail || `Backend answered ${response.status}`);
+    error.status = response.status; // keep the HTTP code (e.g. 404) for the caller
+    throw error;
   }
   return data;
 }
@@ -40,5 +42,11 @@ export async function startRun(file, target) {
   form.append("file", file);     // matches file: UploadFile = File(...)
   form.append("target", target); // matches target: str = Form(...)
   const response = await fetch(`${API_URL}/runs`, { method: "POST", body: form });
+  return handleResponse(response);
+}
+
+// GET /runs/{run_id} -> {status, current_agent, completed_agents, logs, result, report, error, ...}
+export async function getRun(runId) {
+  const response = await fetch(`${API_URL}/runs/${runId}`);
   return handleResponse(response);
 }

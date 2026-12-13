@@ -30,6 +30,7 @@ class AutoDSState(TypedDict, total=False):       # total=False: every key is opt
 
     # ---- Critic ----
     critique: str                                 # the critic's verdict and reasoning
+    critic_verdict: str                           # "accept" or "retry" -> read by the router
     retry_count: int                              # how many times we've retried modeling (max 1)
 
     # ---- Report Writer ----

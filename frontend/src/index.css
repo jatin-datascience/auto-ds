@@ -1,12 +1,41 @@
-/* index.css — global styles for the whole page */
-* {
-  box-sizing: border-box;
+/* index.css — global styles + design tokens (colours, radius, shadow) for the whole page.
+   Change a colour HERE once and it changes everywhere (App.css uses var(--...)). */
+:root {
+  --primary: #4f46e5;          /* indigo: main buttons, active tab, links */
+  --primary-dark: #4338ca;
+  --primary-soft: #eef2ff;     /* light background for secondary buttons/chips */
+  --accent: #06b6d4;           /* cyan: used in gradients */
+  --text: #0f172a;
+  --text-soft: #475569;
+  --muted: #94a3b8;
+  --border: #e2e8f0;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --success: #15803d;  --success-bg: #dcfce7;
+  --warning: #a16207;  --warning-bg: #fef9c3;
+  --danger: #b91c1c;   --danger-bg: #fee2e2;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
 }
+
+* { box-sizing: border-box; }
+
+/* `hidden` must always win (the tabs rely on it), even over display:flex rules */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f6f7f9;
-  color: #1d1d1f;
-  line-height: 1.5;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  line-height: 1.55;
+  /* soft coloured glow at the top, plain grey below */
+  background:
+    radial-gradient(1200px 400px at 10% -10%, #e0e7ff 0%, transparent 60%),
+    radial-gradient(900px 350px at 100% 0%, #cffafe 0%, transparent 55%),
+    #f5f7fb;
+  min-height: 100vh;
 }
+
+::selection { background: #c7d2fe; }

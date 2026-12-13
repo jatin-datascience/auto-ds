@@ -1,0 +1,8 @@
+langgraph               # builds the agent graph
+langchain-openai        # ChatOpenAI wrapper (you already know LangChain)
+fastapi                 # web API framework
+uvicorn[standard]       # the server that runs FastAPI
+python-multipart        # lets FastAPI accept file uploads
+pandas                  # data handling
+scikit-learn            # models
+python-dotenv           # loads .env into environment variables

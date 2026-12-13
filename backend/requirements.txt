@@ -1,8 +1,10 @@
-langgraph               # builds the agent graph
-langchain-openai        # ChatOpenAI wrapper (you already know LangChain)
-fastapi                 # web API framework
-uvicorn[standard]       # the server that runs FastAPI
-python-multipart        # lets FastAPI accept file uploads
-pandas                  # data handling
-scikit-learn            # models
-python-dotenv           # loads .env into environment variables
+# Pinned (==) to the exact versions tested locally, so the Docker image
+# installs the same thing today, next month, and on any machine.
+langgraph==1.3.3               # builds the agent graph
+langchain-openai==1.8.9        # ChatOpenAI wrapper (you already know LangChain)
+fastapi==0.168.0               # web API framework
+uvicorn[standard]==0.56.0      # the server that runs FastAPI
+python-multipart==0.0.34       # lets FastAPI accept file uploads
+pandas==3.1.2                  # data handling
+scikit-learn==1.10.0           # models
+python-dotenv==1.2.4           # loads .env into environment variables (local dev only)

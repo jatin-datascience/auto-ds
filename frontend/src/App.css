@@ -1,0 +1,226 @@
+/* App.css — styles for the AutoDS page */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.subtitle {
+  color: #555;
+  margin: 8px 0 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 24px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.muted {
+  color: #888;
+}
+
+/* Health badge: grey while checking, green when ok, red when down */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: #eee;
+  color: #555;
+}
+
+.badge.ok {
+  background: #e3f6e8;
+  color: #1e7a3a;
+}
+
+.badge.down {
+  background: #fde7e7;
+  color: #b42318;
+}
+
+/* ---------- Step 12: upload form ---------- */
+.error {
+  color: #b42318;
+  background: #fde7e7;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+
+select {
+  padding: 8px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  max-width: 320px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #2f5bea;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #a9b6e6;
+  cursor: not-allowed;
+}
+
+/* Wide CSVs scroll sideways instead of breaking the page */
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+th,
+td {
+  border: 1px solid #e3e3e3;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+th {
+  background: #f1f3f6;
+}
+
+/* ---------- Step 13: live progress ---------- */
+.status {
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eee;
+}
+.status.running { background: #fff4d6; color: #8a5a00; }
+.status.completed { background: #e3f6e8; color: #1e7a3a; }
+.status.failed { background: #fde7e7; color: #b42318; }
+
+.agents {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.agent.running { background: #fff8e6; }
+.agent.waiting { opacity: 0.5; }
+
+.agent-name {
+  font-weight: 600;
+  min-width: 140px;
+}
+
+.agent-job {
+  font-size: 0.85rem;
+}
+
+.retry {
+  font-size: 0.75rem;
+  background: #e8ecff;
+  color: #2f5bea;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.log {
+  background: #1d1f24;
+  color: #d6dae0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+  padding: 12px;
+  border-radius: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+/* ---------- Step 14: report ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* responsive cards */
+  gap: 12px;
+}
+
+.stat {
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fafbfc;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.stat-note {
+  font-size: 0.75rem;
+  color: #2f5bea;
+}
+
+.report-actions {
+  margin: 16px 0;
+}
+
+.report {
+  border-top: 1px solid #e3e3e3;
+  padding-top: 8px;
+  margin-bottom: 20px;
+}
+
+.report h1 { font-size: 1.5rem; }
+.report h2 { font-size: 1.15rem; margin-top: 24px; }
+.report h3 { font-size: 1rem; }
+
+.report table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  white-space: normal;
+}
+
+.report code {
+  background: #f1f3f6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}

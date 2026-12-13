@@ -8,3 +8,5 @@ python-multipart==0.0.34       # lets FastAPI accept file uploads
 pandas==3.1.2                  # data handling
 scikit-learn==1.10.0           # models
 python-dotenv==1.2.4           # loads .env into environment variables (local dev only)
+openpyxl==3.1.5                # read/write Excel .xlsx (Data Prep)
+xlrd==2.0.2                    # read old Excel .xls (Data Prep)

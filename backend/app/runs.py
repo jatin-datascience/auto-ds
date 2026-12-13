@@ -12,11 +12,12 @@ _RUNS: dict[str, dict] = {}          # run_id -> run record
 _LOCK = threading.Lock()             # only one thread may touch _RUNS at a time
 
 
-def create_run(run_id: str, filename: str, target: str) -> None:
-    """Register a new run before the pipeline starts."""
+def create_run(run_id: str, filename: str, target: str, kind: str = "ml") -> None:
+    """Register a new run before the pipeline starts. kind = "ml" (AutoDS) or "prep" (Data Prep)."""
     with _LOCK:
         _RUNS[run_id] = {
             "run_id": run_id,
+            "kind": kind,
             "status": "queued",                  # queued -> running -> completed / failed
             "filename": filename,
             "target": target,
@@ -56,7 +57,7 @@ def list_runs() -> list[dict]:
     """Short summary of all runs, newest first."""
     with _LOCK:
         summaries = [
-            {key: run[key] for key in ("run_id", "status", "filename", "target", "created_at")}
+            {key: run[key] for key in ("run_id", "kind", "status", "filename", "target", "created_at")}
             for run in _RUNS.values()
         ]
     return sorted(summaries, key=lambda r: r["created_at"], reverse=True)

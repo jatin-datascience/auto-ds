@@ -6,7 +6,7 @@ from app.graph.utils import get_run_dir
 SYSTEM_PROMPT = """You are a data cleaning expert.
 You receive columns that MIGHT be useless for predicting the target, each with a reason.
 Decide which ones to drop. Keep a column if it could still help prediction.
-Reply ONLY with JSON: {"drop": ["col1", "col2"], "reason": "one or two sentences"}"""
+Reply ONLY with JSON: {"drop": ["col1", "col2"], "reason": "one short sentence"}"""
 
 
 

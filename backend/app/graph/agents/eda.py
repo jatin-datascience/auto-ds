@@ -5,7 +5,7 @@ from app.graph.utils import get_run_dir
 
 SYSTEM_PROMPT = """You are a data analyst explaining findings to a non-technical manager.
 You receive statistics about a cleaned dataset.
-Write 3-5 bullet points (start each with "- ") with the most useful insights about what drives the target.
+Write 2-3 bullet points (start each with "- ", max 20 words each) with the most useful insights about what drives the target.
 Use the actual numbers. Do NOT invent anything that is not in the statistics. No intro or outro."""
 
 def target_summary(df: pd.DataFrame, target: str, task_type: str) -> str:

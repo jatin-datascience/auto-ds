@@ -1,4 +1,5 @@
 import json
+import os                                                      # read settings from environment variables
 import shutil                                                  # copy uploaded file to disk, delete folders
 import uuid                                                    # unique run ids
 from typing import Literal, Optional
@@ -14,9 +15,12 @@ app = FastAPI(title="AutoDS API", version="0.1.0")   # the app; title/version ap
 
 # CORS: browsers block a website from calling a different address unless the API allows it.
 # React (Vite) will run on http://localhost:5173 and the API on http://localhost:8000.
+# In Docker/production the frontend address can differ, so it comes from an env variable:
+#   CORS_ORIGINS="http://localhost:5173,http://localhost:3000"   (comma-separated)
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],         # only our frontend may call the API
+    allow_origins=[o.strip() for o in CORS_ORIGINS], # only our frontend(s) may call the API
     allow_methods=["*"],                             # GET, POST, ...
     allow_headers=["*"],
 )

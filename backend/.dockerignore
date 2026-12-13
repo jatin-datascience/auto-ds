@@ -1,0 +1,21 @@
+# .dockerignore — files Docker must NOT send into the build.
+# Like .gitignore, but for `docker build`.
+
+# Secrets: never bake the API key into an image (anyone with the image could read it)
+.env
+
+# Local virtual environment: huge, and built for Windows, not Linux
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Uploaded CSVs and run outputs from local testing
+data/
+
+# Practice and test scripts (not needed to run the API)
+test_*.py
+toy_*.py
+check_llm.py
+run_cli.py

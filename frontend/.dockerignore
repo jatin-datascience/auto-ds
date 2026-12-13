@@ -1,0 +1,11 @@
+# .dockerignore — files NOT sent into the frontend build
+
+# Installed packages: huge, and built for Windows. `npm ci` installs fresh Linux ones.
+node_modules/
+
+# Old build output from `npm run build` on the laptop
+dist/
+
+# Any local env files (none today, but never ship secrets)
+.env
+.env.*

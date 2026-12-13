@@ -10,6 +10,7 @@ from pydantic import BaseModel                                 # defines JSON sh
 from app import runs                                           # in-memory run store
 from app.graph.utils import DATA_DIR                           # data/runs
 from app.worker import run_pipeline                            # runs the LangGraph pipeline
+from app.prep.api import router as prep_router                 # Data Prep endpoints (/prep/...)
 
 app = FastAPI(title="AutoDS API", version="0.1.0")   # the app; title/version appear in /docs
 
@@ -24,6 +25,8 @@ app.add_middleware(
     allow_methods=["*"],                             # GET, POST, ...
     allow_headers=["*"],
 )
+
+app.include_router(prep_router)                    # adds /prep/inspect, /prep/runs, ...
 
 
 # ---------------------------------------------------------------- health check
@@ -86,6 +89,7 @@ class RunCreated(BaseModel):
 
 class RunSummary(BaseModel):
     run_id: str
+    kind: str = "ml"
     status: str
     filename: str
     target: str
@@ -94,6 +98,7 @@ class RunSummary(BaseModel):
 
 class RunStatus(BaseModel):
     run_id: str
+    kind: str = "ml"                        # "ml" (AutoDS) or "prep" (Data Prep)
     status: Literal["queued", "running", "completed", "failed"]   # only these 4 values allowed
     filename: str
     target: str
@@ -135,6 +140,16 @@ def create_run(
         shutil.rmtree(run_dir)
         raise HTTPException(status_code=400,
                             detail=f"Target column '{target}' not found. Available: {columns}")
+
+    # A target where almost every row has a DIFFERENT text value (names, IDs, URLs) can't be predicted:
+    # it would become a "classification" with thousands of classes. Say so now, not after a 30 s failure.
+    y = pd.read_csv(csv_path, usecols=[target])[target].dropna()
+    if not pd.api.types.is_numeric_dtype(y) and y.nunique() > 20 and y.nunique() > 0.5 * len(y):
+        shutil.rmtree(run_dir)
+        raise HTTPException(status_code=400, detail=(
+            f"'{target}' has {y.nunique():,} different text values (looks like a name, ID or link), "
+            "so it can't be predicted. Pick a category (e.g. Yes/No, type) or a number (e.g. rating) - "
+            "or use the Data Prep tab to just extract columns."))
 
     runs.create_run(run_id, file.filename, target)                       # status = queued
     background_tasks.add_task(run_pipeline, run_id, str(csv_path), target)  # runs AFTER we respond

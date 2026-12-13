@@ -1,9 +1,8 @@
-// App.jsx — the root component: the whole page is built from here.
+// App.jsx — the root component: header, health badge, and two tabs (pages).
 import { useEffect, useState } from "react";
 import { getHealth } from "./api";
-import UploadForm from "./components/UploadForm";
-import RunProgress from "./components/RunProgress";
-import ReportView from "./components/ReportView";
+import MLAnalysis from "./pages/MLAnalysis";
+import DataPrep from "./pages/DataPrep";
 import "./App.css";
 
 // A small reusable component. It receives data through "props".
@@ -19,76 +18,61 @@ function HealthBadge({ status }) {
   return <span className={`badge ${status}`}>{text}</span>;
 }
 
+const TABS = [
+  { id: "prep", label: "🧹 Data Prep", hint: "Clean a messy file & pick the columns you need" },
+  { id: "ml", label: "🤖 ML Analysis", hint: "Predict a column & get an ML report" },
+];
+
 function App() {
-  // useState = a variable that, when changed, makes React redraw the page.
-  // [current value, function to change it] = useState(starting value)
   const [backend, setBackend] = useState("checking");
+  const [tab, setTab] = useState("prep"); // which page is visible
 
-  // The id of the run the backend is working on (null = no run yet).
-  // UploadForm sets it; RunProgress uses it to poll the backend.
-  const [runId, setRunId] = useState(null);
-
-  // The final run data once it is completed or failed (null while running).
-  const [finishedRun, setFinishedRun] = useState(null);
-
-  // Changing a component's "key" makes React throw it away and build a fresh one.
-  // We bump this number to reset the UploadForm (empty file input, no preview).
-  const [formKey, setFormKey] = useState(0);
-
-  function startNewAnalysis() {
-    setRunId(null);
-    setFinishedRun(null);
-    setFormKey((k) => k + 1); // functional update: new value from the old one
-  }
-
-  // useEffect = "run this code after the page is drawn".
-  // The empty [] means: run it only once, when the page first opens.
+  // Run once when the page opens: is the backend alive?
   useEffect(() => {
     getHealth()
       .then(() => setBackend("ok"))      // request worked -> green badge
       .catch(() => setBackend("down"));  // network error or bad status -> red badge
   }, []);
 
-  // JSX: HTML-like syntax inside JavaScript. {} inserts a JS value.
   return (
     <main className="container">
-      <header>
-        <h1>AutoDS</h1>
-        <p className="subtitle">
-          Upload a CSV, pick a target column, and let AI agents clean, explore,
-          model and report on your data.
-        </p>
+      {/* Hero: gradient banner with logo + title on the left, health badge on the right */}
+      <header className="hero">
+        <div className="brand">
+          <div className="logo" aria-hidden="true">⚡</div>
+          <div>
+            <h1>AutoDS</h1>
+            <p className="subtitle">
+              Clean any messy file by just saying what you need, or upload a CSV and let AI
+              agents explore, model and report on it.
+            </p>
+          </div>
+        </div>
         <HealthBadge status={backend} />
       </header>
 
-      <section className="card">
-        <h2>1. Upload your data</h2>
-        {/* "Lifting state up": the child reports the run id back to App */}
-        <UploadForm key={formKey} onRunStarted={setRunId} disabled={runId !== null} />
-      </section>
-
-      {/* && = "only render this if runId is set" */}
-      {runId && (
-        <section className="card">
-          <h2>2. Agents at work</h2>
-          <RunProgress runId={runId} onFinished={setFinishedRun} />
-        </section>
-      )}
-
-      {/* Shown only after the run has ended (completed or failed) */}
-      {finishedRun && (
-        <section className="card">
-          <h2>3. Report</h2>
-          {finishedRun.status === "completed" ? (
-            <ReportView run={finishedRun} />
-          ) : (
-            <p className="muted">No report: the run failed. Check the error above.</p>
-          )}
-          <button type="button" onClick={startNewAnalysis}>
-            New analysis
+      <nav className="tabs">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`tab ${tab === t.id ? "active" : ""}`}
+            onClick={() => setTab(t.id)}
+          >
+            <span className="tab-label">{t.label}</span>
+            <span className="tab-hint">{t.hint}</span>
           </button>
-        </section>
-      )}
+        ))}
+      </nav>
+
+      {/* Both pages stay mounted; `hidden` only hides one. So switching tabs
+          does NOT lose your uploaded file or stop a running job's polling. */}
+      <div hidden={tab !== "prep"}>
+        <DataPrep />
+      </div>
+      <div hidden={tab !== "ml"}>
+        <MLAnalysis />
+      </div>
     </main>
   );
 }

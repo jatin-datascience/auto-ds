@@ -5,10 +5,10 @@ from app.graph.utils import get_run_dir
 SYSTEM_PROMPT = """You are a senior data scientist writing for a business audience.
 Using ONLY the facts provided, write exactly two Markdown sections:
 ## Executive Summary
-(3-4 sentences: the task, the best model and its score vs the baseline, the main drivers of the target)
+(2-3 short sentences: the task, the best model and its score vs the baseline, the main drivers)
 ## Recommendations
-(3 bullet points: practical next steps to improve or use the model)
-Do NOT invent numbers. Do NOT add any other sections."""
+(2 short bullet points, max 15 words each: practical next steps)
+Do NOT invent numbers. Do NOT add any other sections. Be brief: the whole reply must be under 100 words."""
 
 
 def as_bullets(text: str) -> str:

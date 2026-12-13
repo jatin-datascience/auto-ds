@@ -39,6 +39,37 @@ Every LLM decision has guardrails: JSON output is parsed and validated, choices 
 
 ---
 
+## Data Prep mode: "just tell it what you need"
+
+A second tab turns **any messy table** into exactly the columns you want. Upload a CSV, TSV, Excel (any sheet) or JSON file, then either **write a sentence**, for example *"mujhe sirf naam aur phone numbers chahiye"*, or **tick columns and operations** in the UI. The agents find the right columns even when the headers are gibberish (e.g. a Google Maps scrape with columns like `xxVWCe` and `UsdlK`), rename them, fix the values, and give you a clean CSV + Excel file.
+
+```
+file ─► Loader ─► Profiler ─► Request Reader ─┬─(simple / manual)────────────► Plan Checker ─► Column Fixer ─► Row Filter ─► Exporter
+                                               └─(has conditions)─► LLM Planner ─┘            (pure pandas)   (pure pandas)   CSV + Excel
+                                                                     (Gemini, cached)
+```
+
+| Agent | Job | LLM? |
+|---|---|---|
+| **Loader** | Reads CSV/TSV/Excel/JSON, guesses encoding and delimiter, skips junk lines above the real header, unifies "NA / - / null" | No |
+| **Profiler** | Detects each column's real type **from its values**: phone, email, URL, maps link, date, number, currency, rating, yes/no, category, address, name, junk icons, duplicates | No |
+| **Request Reader** | Understands simple requests with English + Hinglish keyword rules ("numbers" → the phone column, "naam" → the name column) | No |
+| **LLM Planner** | Only for requests with conditions ("jinki rating 4 se upar ho", "sort by amount"). Picks from the real columns and the operations list | Yes, cached |
+| **Plan Checker** | Removes anything that doesn't exist, fixes parameter types, adds the usual cleaning for each column type | No |
+| **Column Fixer** | Runs the operations: 31 of them (phones → `+91XXXXXXXXXX`, emails, URLs, dates, `₹1,200` / `2.5 lakh` → numbers, text cleanup, find & replace, regex, split, Yes/No, fill missing...) | No |
+| **Row Filter** | 14 filter operators, drop rows missing what you asked for, empty rows, duplicates, sort | No |
+| **Exporter** | Selects and renames columns, writes CSV + Excel and a change report | No |
+
+**Keeping Gemini usage (and cost) low:**
+1. **Manual selection and simple requests never call the LLM** (0 tokens).
+2. **Only metadata is sent**: column names, detected types and 2 short samples, never the rows. A 10-row file and a million-row file cost the same (~800 tokens).
+3. **Disk cache**: every answer is stored under `data/llm_cache/` keyed by a SHA-256 of model + prompt. The same request on the same kind of file costs 0 tokens the next time (this also applies to the ML pipeline). Disable with `LLM_CACHE=off`.
+4. **Fallback**: if Gemini is unavailable, the keyword rules are used instead of failing.
+
+Try it with `sample_data/messy_customers.csv` (junk line on top, mixed phone/date/amount formats, gibberish headers) or the 2-sheet `messy_customers.xlsx`. Backend test: `cd backend && python test_prep.py`.
+
+---
+
 ## Quick start (Docker, recommended)
 
 Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) and a free [Gemini API key](https://aistudio.google.com/apikey).
@@ -105,7 +136,11 @@ Browser (React)                     FastAPI                              LangGra
 | POST | `/preview` | Multipart `file` → rows, columns, sample |
 | POST | `/runs` | Multipart `file` + `target` → `202 {run_id, status}` |
 | GET | `/runs` | All runs, newest first |
-| GET | `/runs/{run_id}` | Status, current agent, completed agents, logs, result, report, error |
+| GET | `/runs/{run_id}` | Status, current agent, completed agents, logs, result, report, error (ML and Data Prep runs) |
+| GET | `/prep/operations` | All Data Prep operations and filter operators (for the UI) |
+| POST | `/prep/inspect` | Multipart `file` (or `upload_id` + `sheet`) → sheets, column types, suggested names/operations, sample |
+| POST | `/prep/runs` | JSON `{upload_id, sheet, mode: auto\|manual, message, selections, auto_clean}` → `202 {run_id}` |
+| GET | `/prep/runs/{run_id}/download?format=csv\|xlsx` | The cleaned file |
 
 ### Example result (Titanic, target `Survived`)
 
@@ -134,6 +169,7 @@ autods/
 │       ├── main.py              # FastAPI endpoints
 │       ├── runs.py              # thread-safe in-memory run store
 │       ├── worker.py            # runs the graph, records progress
+│       ├── prep/                # Data Prep: loader, profiler, operations, intent (rules + LLM), agents, graph, api
 │       └── graph/
 │           ├── state.py         # AutoDSState (shared state)
 │           ├── llm.py           # LLM client, ask_llm / ask_json with fallback
@@ -156,4 +192,5 @@ This is an MVP. It deliberately keeps infrastructure simple:
 - **Polling** for progress. → Server-Sent Events.
 - **No authentication or upload limits.** → JWT auth, file-size limits, rate limiting, PII detection before data reaches the LLM.
 - **Single machine.** → Kubernetes deployment.
-- Tabular CSV only, classification and regression only. The file is uploaded twice (preview and run).
+- ML mode: tabular CSV only, classification and regression only. The file is uploaded twice (preview and run).
+- Data Prep: one file at a time, 50 MB limit, Indian phone defaults (`country_code` is configurable). → v2: multi-file upload queue with Redis.

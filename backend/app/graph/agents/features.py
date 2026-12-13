@@ -9,7 +9,7 @@ from app.graph.utils import get_run_dir
 MAX_CATEGORIES = 10                                 # keep at most 10 categories per text column
 
 SYSTEM_PROMPT = """You are a machine learning engineer.
-Explain the feature engineering steps below to a junior data scientist in 2-3 short sentences.
+Explain the feature engineering steps below to a junior data scientist in 2 short sentences (under 50 words).
 Say why each step helps the model. Do not invent steps that are not listed."""
 
 def limit_categories(X: pd.DataFrame, cat_cols: list[str], notes: list[str]) -> None:

@@ -6,7 +6,7 @@ SYSTEM_PROMPT = """You are a senior data scientist planning an analysis.
 You receive a dataset profile and the target column to predict.
 Reply ONLY with JSON in exactly this shape:
 {"task_type": "classification" or "regression",
- "plan": "4-6 short numbered steps, one per line"}"""
+ "plan": "3 short numbered steps, one per line, max 12 words each"}"""
 
 
 
@@ -27,10 +27,11 @@ def build_profile(df: pd.DataFrame, target: str) -> str:
         f"Target column: {target}",
         "Columns (dtype, % missing, unique values):",
     ]
-    for col in df.columns[:50]:                     # cap at 50 columns so the prompt stays small
+    for col in df.columns[:30]:                     # cap at 30 columns so the prompt stays small (free tier!)
         lines.append(f"- {col}: {df[col].dtype}, {missing[col]}% missing, {df[col].nunique()} unique")
-    lines.append("First 3 rows:")
-    lines.append(df.head(3).to_string())            # a peek at real values
+    lines.append("First 2 rows (first 15 columns, values cut to 25 chars):")
+    peek = df.head(2).iloc[:, :15].astype(str).apply(lambda c: c.str.slice(0, 25))
+    lines.append(peek.to_string())                  # a short peek at real values
     return "\n".join(lines)                         # one big string
 
 

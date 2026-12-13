@@ -51,3 +51,65 @@ h1 {
   background: #fde7e7;
   color: #b42318;
 }
+
+/* ---------- Step 12: upload form ---------- */
+.error {
+  color: #b42318;
+  background: #fde7e7;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+
+select {
+  padding: 8px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  max-width: 320px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #2f5bea;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #a9b6e6;
+  cursor: not-allowed;
+}
+
+/* Wide CSVs scroll sideways instead of breaking the page */
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+th,
+td {
+  border: 1px solid #e3e3e3;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+th {
+  background: #f1f3f6;
+}

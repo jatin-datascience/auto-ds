@@ -1,6 +1,7 @@
 // App.jsx — the root component: the whole page is built from here.
 import { useEffect, useState } from "react";
 import { getHealth } from "./api";
+import UploadForm from "./components/UploadForm";
 import "./App.css";
 
 // A small reusable component. It receives data through "props".
@@ -20,6 +21,10 @@ function App() {
   // useState = a variable that, when changed, makes React redraw the page.
   // [current value, function to change it] = useState(starting value)
   const [backend, setBackend] = useState("checking");
+
+  // The id of the run the backend is working on (null = no run yet).
+  // UploadForm sets it; Step 13 will use it to show live progress.
+  const [runId, setRunId] = useState(null);
 
   // useEffect = "run this code after the page is drawn".
   // The empty [] means: run it only once, when the page first opens.
@@ -43,8 +48,20 @@ function App() {
 
       <section className="card">
         <h2>1. Upload your data</h2>
-        <p className="muted">Coming in Step 12.</p>
+        {/* "Lifting state up": the child reports the run id back to App */}
+        <UploadForm onRunStarted={setRunId} disabled={runId !== null} />
       </section>
+
+      {/* && = "only render this if runId is set" */}
+      {runId && (
+        <section className="card">
+          <h2>2. Agents at work</h2>
+          <p>
+            Run started: <code>{runId}</code>
+          </p>
+          <p className="muted">Live progress is coming in Step 13.</p>
+        </section>
+      )}
     </main>
   );
 }

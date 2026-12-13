@@ -29,6 +29,16 @@ def feature_engineer(state: AutoDSState) -> dict:
     y = df[target]                                   # what we predict
     X = df.drop(columns=[target])                    # everything else = features
 
+    # Guardrail: the Cleaner may drop every other column (IDs, free text, mostly-empty).
+    # With 0 features a model has nothing to learn from, and sklearn would crash with a
+    # confusing error. Stop here with a message the user can actually act on.
+    if X.shape[1] == 0:
+        raise ValueError(
+            f"No usable feature columns left to predict '{target}': the Cleaner dropped "
+            "all other columns (IDs, free text or mostly empty - see the log). "
+            "Upload a dataset with more informative columns, or pick a different target."
+        )
+
     class_labels = None                              # stays None for regression
     if task_type == "classification":
         codes, uniques = pd.factorize(y, sort=True)  # e.g. ["no","yes"] -> 0, 1

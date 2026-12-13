@@ -1,0 +1,53 @@
+/* App.css — styles for the AutoDS page */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.subtitle {
+  color: #555;
+  margin: 8px 0 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 24px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.muted {
+  color: #888;
+}
+
+/* Health badge: grey while checking, green when ok, red when down */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: #eee;
+  color: #555;
+}
+
+.badge.ok {
+  background: #e3f6e8;
+  color: #1e7a3a;
+}
+
+.badge.down {
+  background: #fde7e7;
+  color: #b42318;
+}

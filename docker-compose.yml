@@ -1,0 +1,41 @@
+# docker-compose.yml — start the WHOLE AutoDS app with one command:
+#   docker compose up --build
+# Then open http://localhost:3000   (API docs: http://localhost:8000/docs)
+# Stop with Ctrl+C, or `docker compose down`.
+
+services:
+  # ---------------- FastAPI + LangGraph agents ----------------
+  backend:
+    build: ./backend                 # use backend/Dockerfile
+    image: autods-backend            # name of the image it builds
+    env_file:
+      - ./backend/.env               # Gemini key etc. — given at RUN time, never in the image
+    environment:
+      # Which websites may call the API (Step 15 made this configurable).
+      # 3000 = frontend container, 5173 = `npm run dev` on the laptop.
+      CORS_ORIGINS: "http://localhost:3000,http://localhost:5173"
+    ports:
+      - "8000:8000"                  # laptop:container
+    volumes:
+      - autods-data:/app/data        # uploaded CSVs, models and reports survive restarts
+    restart: unless-stopped          # if it crashes, Docker starts it again
+
+  # ---------------- React app served by Nginx ----------------
+  frontend:
+    build:
+      context: ./frontend            # use frontend/Dockerfile
+      args:
+        # The BROWSER runs this JS on your laptop, so it calls the backend through
+        # the laptop's port 8000 (not the internal name "backend").
+        VITE_API_URL: "http://localhost:8000"
+    image: autods-frontend
+    ports:
+      - "3000:80"                    # laptop 3000 -> Nginx 80
+    depends_on:
+      backend:
+        condition: service_healthy   # wait until the backend's HEALTHCHECK passes
+    restart: unless-stopped
+
+# Named volume: Docker manages where it is stored on disk
+volumes:
+  autods-data:
